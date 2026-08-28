@@ -1,2 +1,21 @@
-# withholding-of-documents
-Modify the action_open_documents method for product.product so that users belonging to a specific security group can only see the product.document records they created themselves.  Users who belong to the group should have the document list filtered by: [('create_uid', '=', self.env.user.id)]
+# Withholding of Documents
+
+Módulo para Odoo 19 que limita los documentos mostrados desde el botón
+inteligente **Documentos** de una variante de producto.
+
+## Comportamiento
+
+- Los usuarios del grupo **Ocultar documentos** sólo ven, al abrir el botón,
+  los registros `product.document` que ellos mismos crearon.
+- Los demás usuarios conservan el comportamiento estándar de Odoo.
+- La condición se incorpora al dominio de la acción, por lo que no aparece
+  como un filtro removible en la interfaz.
+- El módulo no crea reglas de registro ni modifica permisos de lectura. De este
+  modo no bloquea documentos usados desde presupuestos u otros flujos.
+
+## Instalación
+
+1. Copiar `withholding_of_documents` a una ruta incluida en `addons_path`.
+2. Actualizar la lista de aplicaciones.
+3. Instalar **Withholding of Product Documents**.
+4. Asignar el grupo **Ocultar documentos** a los usuarios correspondientes.
