@@ -4,7 +4,7 @@
     "version": "19.0.1.3.0",
     "category": "Sales/Sales",
     "author": "Business Insights MX",
-    "website": "https://github.com/businessinsights-mx/withholding-of-documents",
+    "website": "https://github.com/businessinsights-mx/withholding_of_documents",
     "license": "LGPL-3",
     "depends": [
         "product",
