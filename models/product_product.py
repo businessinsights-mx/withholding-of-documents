@@ -14,4 +14,8 @@ class ProductProduct(models.Model):
         for product in self:
             product.product_document_count = self.env[
                 "product.document"
-            ].search_count(product.product_tmpl_id._get_product_document_domain())
+            ].search_count([
+                ("res_model", "=", "product.product"),
+                ("res_id", "=", product.id),
+                ("create_uid", "=", self.env.user.id),
+            ])

@@ -12,7 +12,8 @@ inteligente **Documentos** de productos y variantes de producto.
 - La condición se incorpora al dominio de la acción, por lo que no aparece
   como un filtro removible en la interfaz.
 - El contador del botón inteligente muestra únicamente la cantidad de
-  documentos que el usuario puede ver desde ese botón.
+  documentos propios correspondientes al producto o a la variante que el
+  usuario está consultando.
 - El módulo no crea reglas de registro ni modifica permisos de lectura. De este
   modo no bloquea documentos usados desde presupuestos u otros flujos.
 

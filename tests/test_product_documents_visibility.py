@@ -63,11 +63,17 @@ class TestProductDocumentsVisibility(TransactionCase):
             cls.product_template,
             "Regular user template document",
         )
+        cls.viewer_template_document = cls._create_product_document(
+            cls.restricted_viewer,
+            cls.product_template,
+            "Restricted viewer template document",
+        )
         cls.all_documents = (
             cls.restricted_variant_document
             + cls.regular_variant_document
             + cls.restricted_template_document
             + cls.regular_template_document
+            + cls.viewer_template_document
         )
         cls.restricted_documents = (
             cls.restricted_variant_document
@@ -120,26 +126,40 @@ class TestProductDocumentsVisibility(TransactionCase):
 
             self.assertEqual(set(documents.ids), set(self.all_documents.ids))
 
-    def test_group_user_without_own_documents_has_zero_count(self):
-        for record in (self.product_template, self.product):
-            self.assertEqual(
-                self._document_count(record, self.restricted_viewer),
-                0,
-            )
+    def test_template_document_does_not_inflate_variant_count(self):
+        self.assertEqual(
+            self._document_count(self.product_template, self.restricted_viewer),
+            1,
+        )
+        self.assertEqual(
+            self._document_count(self.product, self.restricted_viewer),
+            0,
+        )
 
     def test_group_user_count_matches_visible_documents(self):
-        for record in (self.product_template, self.product):
-            documents = self._documents_from_action(record, self.restricted_user)
+        template_documents = self._documents_from_action(
+            self.product_template,
+            self.restricted_user,
+        )
+        variant_documents = self.env["product.document"].sudo().search([
+            ("res_model", "=", "product.product"),
+            ("res_id", "=", self.product.id),
+            ("create_uid", "=", self.restricted_user.id),
+        ])
 
-            self.assertEqual(
-                self._document_count(record, self.restricted_user),
-                len(documents),
-            )
+        self.assertEqual(
+            self._document_count(self.product_template, self.restricted_user),
+            len(template_documents),
+        )
+        self.assertEqual(
+            self._document_count(self.product, self.restricted_user),
+            len(variant_documents),
+        )
 
     def test_regular_user_keeps_standard_document_counts(self):
         self.assertEqual(
             self._document_count(self.product_template, self.regular_user),
-            4,
+            5,
         )
         self.assertEqual(
             self._document_count(self.product, self.regular_user),
