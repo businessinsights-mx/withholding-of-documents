@@ -1,12 +1,13 @@
 # Withholding of Documents
 
 Módulo para Odoo 19 que limita los documentos mostrados desde el botón
-inteligente **Documentos** de una variante de producto.
+inteligente **Documentos** de productos y variantes de producto.
 
 ## Comportamiento
 
-- Los usuarios del grupo **Ocultar documentos** sólo ven, al abrir el botón,
-  los registros `product.document` que ellos mismos crearon.
+- Los usuarios del grupo **Ocultar documentos** sólo ven, al abrir el botón
+  desde un producto o una variante, los registros `product.document` que ellos
+  mismos crearon.
 - Los demás usuarios conservan el comportamiento estándar de Odoo.
 - La condición se incorpora al dominio de la acción, por lo que no aparece
   como un filtro removible en la interfaz.

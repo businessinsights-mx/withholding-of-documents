@@ -27,16 +27,43 @@ class TestProductDocumentsVisibility(TransactionCase):
             "login": "regular_product_document_user",
             "group_ids": [Command.link(cls.env.ref("base.group_user").id)],
         })
-        cls.product = cls.env["product.product"].create({"name": "Test Product"})
-        cls.restricted_document = cls._create_product_document(
-            cls.restricted_user, "Restricted user document"
+        cls.product_template = cls.env["product.template"].create({
+            "name": "Test Product",
+        })
+        cls.product = cls.product_template.product_variant_id
+        cls.restricted_variant_document = cls._create_product_document(
+            cls.restricted_user,
+            cls.product,
+            "Restricted user variant document",
         )
-        cls.regular_document = cls._create_product_document(
-            cls.regular_user, "Regular user document"
+        cls.regular_variant_document = cls._create_product_document(
+            cls.regular_user,
+            cls.product,
+            "Regular user variant document",
+        )
+        cls.restricted_template_document = cls._create_product_document(
+            cls.restricted_user,
+            cls.product_template,
+            "Restricted user template document",
+        )
+        cls.regular_template_document = cls._create_product_document(
+            cls.regular_user,
+            cls.product_template,
+            "Regular user template document",
+        )
+        cls.all_documents = (
+            cls.restricted_variant_document
+            + cls.regular_variant_document
+            + cls.restricted_template_document
+            + cls.regular_template_document
+        )
+        cls.restricted_documents = (
+            cls.restricted_variant_document
+            + cls.restricted_template_document
         )
 
     @classmethod
-    def _create_product_document(cls, user, name):
+    def _create_product_document(cls, user, record, name):
         attachment = cls.env["ir.attachment"].with_user(user).sudo().with_context(
             no_document=True,
             disable_product_documents_creation=True,
@@ -44,33 +71,43 @@ class TestProductDocumentsVisibility(TransactionCase):
             "name": name,
             "datas": base64.b64encode(name.encode()),
             "mimetype": "text/plain",
-            "res_model": "product.product",
-            "res_id": cls.product.id,
+            "res_model": record._name,
+            "res_id": record.id,
         })
         return cls.env["product.document"].with_user(user).sudo().create({
             "ir_attachment_id": attachment.id,
         })
 
-    def _documents_from_action(self, user):
-        action = self.product.with_user(user).action_open_documents()
+    def _documents_from_action(self, record, user):
+        action = record.with_user(user).action_open_documents()
         return self.env["product.document"].sudo().search(action["domain"])
 
-    def test_group_user_only_sees_documents_they_created_from_action(self):
-        documents = self._documents_from_action(self.restricted_user)
-
-        self.assertEqual(documents, self.restricted_document)
-
-    def test_regular_user_keeps_standard_action_domain(self):
-        documents = self._documents_from_action(self.regular_user)
-
-        self.assertEqual(
-            set(documents.ids),
-            set((self.restricted_document + self.regular_document).ids),
+    def test_group_user_only_sees_own_documents_from_variant(self):
+        documents = self._documents_from_action(
+            self.product,
+            self.restricted_user,
         )
 
+        self.assertEqual(set(documents.ids), set(self.restricted_documents.ids))
+
+    def test_group_user_only_sees_own_documents_from_template(self):
+        documents = self._documents_from_action(
+            self.product_template,
+            self.restricted_user,
+        )
+
+        self.assertEqual(set(documents.ids), set(self.restricted_documents.ids))
+
+    def test_regular_user_keeps_standard_domain_from_both_actions(self):
+        for record in (self.product_template, self.product):
+            documents = self._documents_from_action(record, self.regular_user)
+
+            self.assertEqual(set(documents.ids), set(self.all_documents.ids))
+
     def test_group_does_not_restrict_direct_read_access(self):
-        self.regular_document.with_user(self.restricted_user).check_access("read")
+        document = self.regular_template_document.with_user(self.restricted_user)
+        document.check_access("read")
         self.assertEqual(
-            self.regular_document.with_user(self.restricted_user).name,
-            "Regular user document",
+            document.name,
+            "Regular user template document",
         )
