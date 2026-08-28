@@ -17,19 +17,21 @@ inteligente **Documentos** de productos y variantes de producto.
 - El módulo no crea reglas de registro ni modifica permisos de lectura. De este
   modo no bloquea documentos usados desde presupuestos u otros flujos.
 
-## Estructura para Odoo.sh
+## Estructura
 
-El addon está dentro de `withholding_of_documents/`, utilizando únicamente
-guiones bajos en su nombre técnico para que Odoo.sh pueda detectarlo como un
-paquete Python de Odoo.
+La raíz de este repositorio contiene directamente el addon. Al copiarlo,
+clonarlo o agregarlo como submódulo dentro de un repositorio principal de
+Odoo.sh, la carpeta de destino debe llamarse `withholding_of_documents`.
 
 ## Instalación
 
-1. Conectar este repositorio y la rama deseada al proyecto Odoo.sh 19.
+1. Incorporar este repositorio al código de Odoo.sh dentro de una carpeta
+   llamada `withholding_of_documents`.
 2. Esperar a que termine el nuevo build.
 3. Instalar o actualizar **Withholding of Product Documents** desde
    Aplicaciones.
 4. Asignar el grupo **Ocultar documentos** a los usuarios correspondientes.
 
-En una instalación tradicional, copiar la carpeta `withholding_of_documents`
-a una ruta incluida en `addons_path` y actualizar la lista de aplicaciones.
+En una instalación tradicional, clonar la raíz del repositorio como
+`withholding_of_documents` dentro de una ruta incluida en `addons_path` y
+actualizar la lista de aplicaciones.
