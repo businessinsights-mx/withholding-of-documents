@@ -27,6 +27,18 @@ class TestProductDocumentsVisibility(TransactionCase):
             "login": "regular_product_document_user",
             "group_ids": [Command.link(cls.env.ref("base.group_user").id)],
         })
+        cls.restricted_viewer = cls.env["res.users"].create({
+            "name": "Restricted Product Document Viewer",
+            "login": "restricted_product_document_viewer",
+            "group_ids": [
+                Command.link(cls.env.ref("base.group_user").id),
+                Command.link(
+                    cls.env.ref(
+                        "withholding_of_documents.group_hide_product_documents"
+                    ).id
+                ),
+            ],
+        })
         cls.product_template = cls.env["product.template"].create({
             "name": "Test Product",
         })
@@ -82,6 +94,10 @@ class TestProductDocumentsVisibility(TransactionCase):
         action = record.with_user(user).action_open_documents()
         return self.env["product.document"].sudo().search(action["domain"])
 
+    def _document_count(self, record, user):
+        record = record.with_user(user)
+        return record.product_document_count
+
     def test_group_user_only_sees_own_documents_from_variant(self):
         documents = self._documents_from_action(
             self.product,
@@ -103,6 +119,32 @@ class TestProductDocumentsVisibility(TransactionCase):
             documents = self._documents_from_action(record, self.regular_user)
 
             self.assertEqual(set(documents.ids), set(self.all_documents.ids))
+
+    def test_group_user_without_own_documents_has_zero_count(self):
+        for record in (self.product_template, self.product):
+            self.assertEqual(
+                self._document_count(record, self.restricted_viewer),
+                0,
+            )
+
+    def test_group_user_count_matches_visible_documents(self):
+        for record in (self.product_template, self.product):
+            documents = self._documents_from_action(record, self.restricted_user)
+
+            self.assertEqual(
+                self._document_count(record, self.restricted_user),
+                len(documents),
+            )
+
+    def test_regular_user_keeps_standard_document_counts(self):
+        self.assertEqual(
+            self._document_count(self.product_template, self.regular_user),
+            4,
+        )
+        self.assertEqual(
+            self._document_count(self.product, self.regular_user),
+            2,
+        )
 
     def test_group_does_not_restrict_direct_read_access(self):
         document = self.regular_template_document.with_user(self.restricted_user)
