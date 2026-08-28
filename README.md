@@ -15,7 +15,8 @@ inteligente **Documentos** de una variante de producto.
 
 ## Instalación
 
-1. Copiar `withholding_of_documents` a una ruta incluida en `addons_path`.
+1. Clonar o copiar la raíz de este repositorio dentro de `addons_path` usando
+   `withholding_of_documents` como nombre de la carpeta de destino.
 2. Actualizar la lista de aplicaciones.
 3. Instalar **Withholding of Product Documents**.
 4. Asignar el grupo **Ocultar documentos** a los usuarios correspondientes.
